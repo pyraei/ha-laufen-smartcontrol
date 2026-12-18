@@ -12,9 +12,12 @@
       },
       "auth": {
         "title": "Sign in to LAUFEN",
-        "description": "Open the following URL in a browser, sign in with your LAUFEN account, then paste the complete URL you are redirected to (it contains a `code` parameter).\n\n{auth_url}",
+        "description": "1. Open the sign-in page: [Sign in to LAUFEN]({auth_url})\n2. Sign in with the same account you use in the official LAUFEN SmartControl app.\n3. After sign-in the browser may show a **blank page**. This is expected — the native-client redirect page has no UI.\n4. Copy the **complete URL** from the browser's address bar (it contains `code=...` and `state=...`) and paste it below.\n\nThis URL is a one-time credential. Paste it promptly and do not share it.",
         "data": {
-          "callback_url": "Callback URL or authorization code"
+          "callback_url": "Redirect URL from the blank page"
+        },
+        "data_description": {
+          "callback_url": "Copy the complete URL from the address bar after signing in, including code and state."
         }
       },
       "token": {
@@ -34,8 +37,8 @@
     },
     "error": {
       "oauth_error": "The sign-in service returned an error: {error}",
-      "invalid_state": "The callback state did not match. Start the flow again.",
-      "invalid_callback": "That does not look like a valid callback URL or authorization code.",
+      "invalid_state": "The redirect URL is missing or has an invalid state. Copy the complete URL from the address bar, including code and state. A bare code cannot be verified.",
+      "invalid_callback": "That does not look like a redirect URL. Copy the complete URL from the address bar after signing in.",
       "invalid_auth": "Sign-in failed. Check the account and try again.",
       "cannot_connect": "Could not reach the LAUFEN cloud. Check the network and try again.",
       "no_devices": "No LAUFEN products were found for this account. Register the device in the official app first.",

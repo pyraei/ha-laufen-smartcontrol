@@ -62,6 +62,11 @@ class CallbackTests(unittest.TestCase):
         self.assertEqual(result.code, "abc123")
         self.assertEqual(result.state, "xyz")
 
+    def test_query_snippet(self) -> None:
+        result = parse_callback_url("code=abc123&state=xyz")
+        self.assertEqual(result.code, "abc123")
+        self.assertEqual(result.state, "xyz")
+
     def test_raw_code(self) -> None:
         result = parse_callback_url("eyJhbGciOiJIUzI1NiJ9.abc.def")
         self.assertEqual(result.code, "eyJhbGciOiJIUzI1NiJ9.abc.def")

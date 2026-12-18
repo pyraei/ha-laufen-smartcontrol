@@ -4,7 +4,7 @@ from __future__ import annotations
 
 DOMAIN = "laufen_smartcontrol"
 NAME = "LAUFEN SmartControl"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 # The production backend used by the official LAUFEN SmartControl mobile app.
 # These values are not an official third-party API contract.  They were taken

@@ -52,6 +52,17 @@ def parse_callback_url(value: str) -> CallbackResult:
             error_description=_first(params.get("error_description")),
         )
 
+    # Also accept the query/fragment portion without the scheme and host, e.g.
+    # "?code=...&state=..." or "code=...&state=...".
+    if any(marker in value for marker in ("code=", "state=", "error=")):
+        params = parse_qs(value.lstrip("?#"), keep_blank_values=True)
+        return CallbackResult(
+            code=_first(params.get("code")),
+            state=_first(params.get("state")),
+            error=_first(params.get("error")),
+            error_description=_first(params.get("error_description")),
+        )
+
     # A raw code is the only sensible thing left.  B2C codes are long opaque
     # strings; reject obvious pasted prose.
     if " " in value or "\n" in value:

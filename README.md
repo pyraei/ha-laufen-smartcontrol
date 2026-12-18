@@ -63,9 +63,11 @@ Copy `custom_components/laufen_smartcontrol/` into your Home Assistant
 2. Choose the API culture (`en` if unsure) and **Sign in through the browser**.
 3. The dialog shows a `rgpb2c.b2clogin.com` URL. Open it in a browser, sign in
    with the same account as the official app, and complete any consent prompts.
-4. The browser is redirected to a URL containing `code=...` and `state=...`.
-   Copy the **entire redirect URL** and paste it into the dialog. The state is
-   checked; a bare code without the state is rejected.
+4. After signing in, the browser may show a **blank page**. This is expected:
+   LAUFEN redirects to a native-client URL that has no UI. Copy the **complete
+   URL from the address bar** (it contains `code=...` and `state=...`) and paste
+   it into the dialog. The state is checked; a bare code without the state is
+   rejected.
 5. Select the device if your account has more than one.
 6. Set the polling interval in the integration options (default 60 seconds).
 
