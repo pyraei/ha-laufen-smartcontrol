@@ -1,0 +1,12 @@
+{
+  "domain": "laufen_smartcontrol",
+  "name": "LAUFEN SmartControl",
+  "codeowners": ["@pyraei"],
+  "config_flow": true,
+  "documentation": "https://github.com/pyraei/ha-laufen-smartcontrol",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/pyraei/ha-laufen-smartcontrol/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

@@ -1,0 +1,61 @@
+send_command:
+  name: Send cloud command
+  description: >-
+    Send a business-label command to the LAUFEN device through the cloud API.
+    This is intentionally generic; use the product-type library or the official
+    app to identify the correct businessLabel and value.
+  fields:
+    entry_id:
+      name: Config entry
+      description: Required only when multiple LAUFEN devices are configured.
+      required: false
+      selector:
+        text:
+    product_id:
+      name: Product ID
+      description: Optional safety check; must match the product configured for the entry.
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 999999999
+          mode: box
+    smart_component_id:
+      name: Smart component ID
+      description: Optional component instance override; must belong to this product.
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 999999
+          mode: box
+    business_label:
+      name: Business label
+      description: The command's businessLabel from the product-type library.
+      required: true
+      selector:
+        text:
+    value:
+      name: Value
+      description: String value sent with the command. Defaults to an empty string.
+      required: false
+      selector:
+        text:
+    refresh:
+      name: Refresh after sending
+      description: Request a telemetry refresh after the command is accepted.
+      required: false
+      default: true
+      selector:
+        boolean:
+
+refresh:
+  name: Refresh telemetry
+  description: Force an immediate telemetry refresh.
+  fields:
+    entry_id:
+      name: Config entry
+      description: Required only when multiple LAUFEN devices are configured.
+      required: false
+      selector:
+        text:

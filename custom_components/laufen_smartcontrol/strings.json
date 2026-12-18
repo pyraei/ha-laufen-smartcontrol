@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LAUFEN SmartControl",
+        "description": "Connect a LAUFEN device to Home Assistant using the same cloud account as the official LAUFEN SmartControl app. This is an unofficial integration.",
+        "data": {
+          "culture": "Language / region",
+          "auth_method": "Authentication method",
+          "policy": "B2C policy (advanced)"
+        }
+      },
+      "auth": {
+        "title": "Sign in to LAUFEN",
+        "description": "Open the following URL in a browser, sign in with your LAUFEN account, then paste the complete URL you are redirected to (it contains a `code` parameter).\n\n{auth_url}",
+        "data": {
+          "callback_url": "Callback URL or authorization code"
+        }
+      },
+      "token": {
+        "title": "Use a refresh token",
+        "description": "Paste a B2C refresh token obtained from the official app or from a previous probe. Access tokens expire; a refresh token is required for long-term operation.",
+        "data": {
+          "refresh_token": "Refresh token"
+        }
+      },
+      "device": {
+        "title": "Select a device",
+        "description": "Choose the LAUFEN product to add.",
+        "data": {
+          "product_id": "Device"
+        }
+      }
+    },
+    "error": {
+      "oauth_error": "The sign-in service returned an error: {error}",
+      "invalid_state": "The callback state did not match. Start the flow again.",
+      "invalid_callback": "That does not look like a valid callback URL or authorization code.",
+      "invalid_auth": "Sign-in failed. Check the account and try again.",
+      "cannot_connect": "Could not reach the LAUFEN cloud. Check the network and try again.",
+      "no_devices": "No LAUFEN products were found for this account. Register the device in the official app first.",
+      "no_refresh_token": "The sign-in response did not include a refresh token. Ensure offline_access consent is granted, or use the refresh-token option.",
+      "unknown": "Unknown device selection."
+    },
+    "abort": {
+      "already_configured": "This LAUFEN device is already configured.",
+      "reauth_successful": "Reauthentication was successful.",
+      "reauth_failed": "Could not reauthenticate this entry. Start the reauthentication flow again.",
+      "cannot_connect": "Could not reach the LAUFEN cloud. Start the flow again.",
+      "no_devices": "No LAUFEN products were found for this account. Register the device in the official app first.",
+      "no_refresh_token": "The sign-in response did not include a refresh token. Use the refresh-token option or start again."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "LAUFEN SmartControl options",
+        "description": "Polling and optional control entities. Enabling library-derived action buttons can send physical commands; verify every button against your model first.",
+        "data": {
+          "scan_interval": "Telemetry polling interval (seconds)",
+          "enable_controls": "Create opt-in action buttons from the product-type library",
+          "smart_component_id": "Smart component ID override",
+          "culture": "Language / region"
+        }
+      }
+    }
+  },
+  "services": {
+    "send_command": {
+      "name": "Send cloud command",
+      "description": "Send a business-label command through the LAUFEN cloud."
+    },
+    "refresh": {
+      "name": "Refresh telemetry",
+      "description": "Force an immediate telemetry refresh."
+    }
+  }
+}
