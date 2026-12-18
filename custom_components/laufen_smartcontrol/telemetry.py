@@ -417,6 +417,22 @@ def _limit(value: str, length: int = 64) -> str:
     return value if len(value) <= length else value[: length - 1].rstrip() + "…"
 
 
+def normalized_key(value: str) -> str:
+    """Compare keys regardless of CamelCase/underscore differences."""
+
+    return re.sub(r"[^a-z0-9]", "", str(value).lower())
+
+
+def matching_telemetry_key(normalized: dict[str, Any], label: str) -> str | None:
+    target = normalized_key(label)
+    if not target:
+        return None
+    for key in normalized:
+        if normalized_key(key) == target:
+            return key
+    return None
+
+
 def slugify(value: str) -> str:
     """Create a stable, HA-safe key from an arbitrary API label."""
 

@@ -61,7 +61,7 @@
         "description": "Polling and optional control entities. Enabling library-derived action buttons can send physical commands; verify every button against your model first.",
         "data": {
           "scan_interval": "Telemetry polling interval (seconds)",
-          "enable_controls": "Create opt-in action buttons from the product-type library",
+          "enable_controls": "Create opt-in action buttons and writable setting controls",
           "smart_component_id": "Smart component ID override",
           "culture": "Language / region"
         }

@@ -25,7 +25,12 @@ if "laufen_smartcontrol" not in sys.modules:
 from laufen_smartcontrol.library import (  # noqa: E402
     command_is_action,
     command_value,
+    component_type_id,
     friendly_name_for_key,
+    parameter_is_writable,
+    parameter_numeric_range,
+    parameter_options,
+    preferred_component_type,
 )
 from laufen_smartcontrol.telemetry import (  # noqa: E402
     coerce_bool,
@@ -33,6 +38,7 @@ from laufen_smartcontrol.telemetry import (  # noqa: E402
     humanize_key,
     is_boolean_key,
     is_diagnostic_key,
+    matching_telemetry_key,
     normalize_telemetry,
     parse_callback_url,
     slugify,
@@ -222,6 +228,14 @@ class LabelTests(unittest.TestCase):
 
 
 class LibraryTests(unittest.TestCase):
+    def test_component_type_id_shapes(self) -> None:
+        self.assertEqual(component_type_id({"smartComponentTypeId": 18}), 18)
+        self.assertEqual(
+            component_type_id({"smartComponentType": {"id": 39}}),
+            39,
+        )
+        self.assertIsNone(component_type_id({}))
+
     def test_action_detection(self) -> None:
         self.assertTrue(
             command_is_action(
@@ -265,6 +279,60 @@ class LibraryTests(unittest.TestCase):
         self.assertEqual(command_value({"value": 3}), "3")
         self.assertIsNone(command_value({}))
         self.assertIsNone(command_value({"value": {"nested": 1}}))
+        self.assertTrue(
+            command_is_action(
+                {"permissionType": "W", "businessLabel": "CleaningModeActivation"}
+            )
+        )
+        self.assertTrue(
+            command_is_action({"permissionType": "W", "businessLabel": "CancelAll"})
+        )
+        self.assertFalse(
+            command_is_action(
+                {"permissionType": "W", "businessLabel": "FirmwareUpdateStart"}
+            )
+        )
+
+    def test_preferred_component_type(self) -> None:
+        library = {
+            "commands": [
+                {"smartComponentTypeId": 39},
+                {"smartComponentTypeId": 39},
+                {"smartComponentTypeId": 18},
+            ],
+            "parameters": [{"smartComponentTypeId": 39}],
+        }
+        self.assertEqual(preferred_component_type(library), "39")
+
+    def test_parameter_helpers(self) -> None:
+        parameter = {
+            "permissionType": "RW",
+            "minValue": "30",
+            "maxValue": "120",
+            "parameterType": {
+                "values": [
+                    {"value": "1", "label": "Level 1"},
+                    {"value": "2", "label": "Level 2"},
+                ]
+            },
+        }
+        self.assertTrue(parameter_is_writable(parameter))
+        self.assertEqual(
+            parameter_options(parameter),
+            [{"value": "1", "label": "Level 1"}, {"value": "2", "label": "Level 2"}],
+        )
+        self.assertEqual(parameter_numeric_range(parameter), (30.0, 120.0))
+
+    def test_matching_telemetry_key(self) -> None:
+        normalized = {"rear_wash_timeout": object(), "watertemperature": object()}
+        self.assertEqual(
+            matching_telemetry_key(normalized, "RearWashTimeout"),
+            "rear_wash_timeout",
+        )
+        self.assertEqual(
+            matching_telemetry_key(normalized, "WaterTemperature"),
+            "watertemperature",
+        )
 
 
 if __name__ == "__main__":

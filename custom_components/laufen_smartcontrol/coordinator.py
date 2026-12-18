@@ -33,7 +33,7 @@ from .const import (
     MAX_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
 )
-from .library import smart_component_type_ids
+from .library import component_type_id, preferred_component_type, smart_component_type_ids
 from .telemetry import normalize_telemetry
 
 _LOGGER = logging.getLogger(__name__)
@@ -258,9 +258,15 @@ def resolve_smart_component_id(
     if len(valid) == 1:
         return _component_id(valid[0])
 
+    preferred = preferred_component_type(library)
+    if preferred is not None:
+        for component in valid:
+            if str(component_type_id(component)) == preferred:
+                return _component_id(component)
+
     type_ids = smart_component_type_ids(library)
     for component in valid:
-        if str(component.get("smartComponentTypeId")) in type_ids:
+        if str(component_type_id(component)) in type_ids:
             return _component_id(component)
 
     _LOGGER.warning(
@@ -282,7 +288,7 @@ def build_component_map(product: dict[str, Any]) -> dict[str, int]:
     for component in components:
         if not isinstance(component, dict):
             continue
-        type_id = component.get("smartComponentTypeId")
+        type_id = component_type_id(component)
         component_id = component.get("id")
         if type_id is None or component_id is None:
             continue

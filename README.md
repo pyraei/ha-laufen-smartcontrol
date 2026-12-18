@@ -83,9 +83,9 @@ writes one. Treat a refresh token like a password.
 
 ## Entities
 
-Sensors are created from the telemetry keys your device returns, for example
-water temperature, seat temperature, pressures, error flags, cleaning state and
-counters. Names come from the product-type library when possible, otherwise
+Sensors are read-only and are created from the telemetry keys your device
+returns, for example water temperature, seat temperature, pressures, error
+flags, cleaning state and counters. Names come from the product-type library when possible, otherwise
 from the API key. Keys whose names indicate boolean semantics (for example
 `*_ON`, `ERROR`, `ALARM`, `PRESENCE`) are exposed as binary sensors; numeric and
 status keys remain sensors. A boolean value under a key that does not look
@@ -124,15 +124,23 @@ may not return a state change immediately.
 
 Force an immediate telemetry poll.
 
-## Optional action buttons
+## Optional writable controls
 
-Enable **Create opt-in action buttons** in the integration options to expose
-writable library commands that look like one-shot actions (start, stop, clean,
-descale, flush, etc.). The filter is narrow (exact write permission, explicit
-scalar value, no factory/reset/service/mode labels), but it is **not a safety
-guarantee**. Verify every button against your model before pressing it. Both the
-buttons and `send_command` are raw command surfaces; neither is safer than the
-other for an unverified label.
+Enable **Create opt-in action buttons and writable setting controls** in the
+integration options to expose:
+
+- action buttons for a curated set of library commands (rear/front wash start
+  and stop, drying start/stop, cancel all, self-cleaning, cleaning mode);
+- selects for the main level settings (water temperature, seat temperature,
+  dryer temperature, rear/front pressure and nozzle position, dryer pressure);
+- numbers for the wash/dryer timeouts.
+
+These are **not a safety guarantee**. Verify every control against your model
+before using it. Both the controls and `send_command` are write surfaces; the
+generic service can send any business label, including ones not exposed as
+entities. Action buttons are limited to an explicit allowlist so that factory
+reset, firmware update, bootloader and component-unlock commands cannot become
+buttons.
 
 ## Probe / debugging
 

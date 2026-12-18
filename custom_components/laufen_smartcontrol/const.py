@@ -4,7 +4,7 @@ from __future__ import annotations
 
 DOMAIN = "laufen_smartcontrol"
 NAME = "LAUFEN SmartControl"
-VERSION = "0.1.2"
+VERSION = "0.1.3"
 
 # The production backend used by the official LAUFEN SmartControl mobile app.
 # These values are not an official third-party API contract.  They were taken
@@ -46,7 +46,7 @@ DEFAULT_SCAN_INTERVAL = 60
 MIN_SCAN_INTERVAL = 15
 MAX_SCAN_INTERVAL = 3600
 
-PLATFORMS = ["sensor", "binary_sensor", "button"]
+PLATFORMS = ["sensor", "binary_sensor", "button", "select", "number"]
 
 ATTR_ENTRY_ID = "entry_id"
 ATTR_PRODUCT_ID = "product_id"

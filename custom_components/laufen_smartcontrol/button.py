@@ -21,12 +21,13 @@ from .const import DOMAIN
 from .coordinator import LaufenRuntime
 from .entity import LaufenEntity
 from .library import (
+    ACTION_LABEL_ALLOWLIST,
     command_is_action,
     command_slug,
     command_value,
-    friendly_name_for_label,
     iter_commands,
 )
+from .telemetry import humanize_key
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -50,8 +51,11 @@ async def async_setup_entry(
             continue
         value = command_value(command)
         if value is None:
-            _LOGGER.debug("Skipping %s: no explicit scalar command value", label)
-            continue
+            if label in ACTION_LABEL_ALLOWLIST:
+                value = ""
+            else:
+                _LOGGER.debug("Skipping %s: no explicit scalar command value", label)
+                continue
         component_type_id = command.get("smartComponentTypeId")
         component_id = runtime.component_id_for_type(
             component_type_id,
@@ -109,7 +113,7 @@ class LaufenCommandButton(LaufenEntity, ButtonEntity):
         self._label = str(command.get("businessLabel"))
         self._component_id = component_id
         self._value = value
-        self._attr_name = friendly_name_for_label(self._label, command)
+        self._attr_name = humanize_key(self._label)
 
     @property
     def available(self) -> bool:

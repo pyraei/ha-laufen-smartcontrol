@@ -3,9 +3,53 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
 from typing import Any, Iterable
 
 from .telemetry import humanize_key, slugify
+
+ACTION_LABEL_ALLOWLIST = frozenset(
+    {
+        "RearWashStart",
+        "RearWashStop",
+        "RearWashSoftStart",
+        "RearWashIntenseStart",
+        "RearWashMassageStart",
+        "FrontWashStart",
+        "FrontWashStop",
+        "DryingStart",
+        "DryingStop",
+        "CancelAll",
+        "SelfCleaningStart",
+        "NozzleSelfCleaningStart",
+        "CleaningModeActivation",
+        "NozzleRearWashAutoCleanStart",
+        "NozzleFrontWashAutoCleanStart",
+        "NozzleRearWashDeepAutoCleanStart",
+        "NozzleFrontWashDeepAutoCleanStart",
+    }
+)
+
+SELECT_PARAMETER_ALLOWLIST = frozenset(
+    {
+        "WaterTemperature",
+        "HeatedSeatTemperature",
+        "DryerTemperature",
+        "RearWashPressure",
+        "FrontWashPressure",
+        "RearWashPosition",
+        "FrontWashPosition",
+        "DryerPressure",
+    }
+)
+
+NUMBER_PARAMETER_ALLOWLIST = frozenset(
+    {
+        "RearWashTimeout",
+        "FrontWashTimeout",
+        "DryerTimeout",
+    }
+)
 
 _ACTION_WORDS = {
     "start",
@@ -150,6 +194,8 @@ def command_is_action(command: dict[str, Any]) -> bool:
     label = command.get("businessLabel")
     if not isinstance(label, str) or not label.strip():
         return False
+    if label in ACTION_LABEL_ALLOWLIST:
+        return True
 
     normalized = normalize_label(label)
     if not normalized:
@@ -181,6 +227,44 @@ def command_value(command: dict[str, Any]) -> str | None:
     return None
 
 
+def parameter_is_writable(parameter: dict[str, Any]) -> bool:
+    permissions = {
+        token
+        for token in re.split(r"[^A-Z]+", str(parameter.get("permissionType") or "").upper())
+        if token
+    }
+    return bool(permissions & {"W", "RW", "WR", "WRITE", "READWRITE"})
+
+
+def parameter_options(parameter: dict[str, Any]) -> list[dict[str, str]]:
+    values = (parameter.get("parameterType") or {}).get("values")
+    if not isinstance(values, list):
+        return []
+    result = []
+    for item in values:
+        if not isinstance(item, dict):
+            continue
+        value = item.get("value")
+        label = item.get("label") or value
+        if value is None or label is None:
+            continue
+        result.append({"value": str(value), "label": str(label)})
+    return result
+
+
+def parameter_numeric_range(parameter: dict[str, Any]) -> tuple[float, float]:
+    def _number(value: Any, fallback: float) -> float:
+        try:
+            return float(str(value).strip())
+        except (TypeError, ValueError):
+            return fallback
+
+    return (
+        _number(parameter.get("minValue"), 0.0),
+        _number(parameter.get("maxValue"), 255.0),
+    )
+
+
 def command_slug(command: dict[str, Any]) -> str:
     label = command.get("businessLabel") or command.get("id") or command.get("commandKey") or "command"
     parts = [slugify(str(label))]
@@ -190,6 +274,32 @@ def command_slug(command: dict[str, Any]) -> str:
             parts.append(slugify(str(value)))
             break
     return "_".join(part for part in parts if part)
+
+
+def component_type_id(component: Any) -> Any:
+    """Return a smart component's type ID from either API shape."""
+
+    if not isinstance(component, dict):
+        return None
+    value = component.get("smartComponentTypeId")
+    if value is None:
+        nested = component.get("smartComponentType")
+        if isinstance(nested, dict):
+            value = nested.get("id")
+    return value
+
+
+def preferred_component_type(library: Any) -> str | None:
+    """Return the component type with the most library commands/parameters."""
+
+    counts: Counter[str] = Counter()
+    for item in list(iter_parameters(library)) + list(iter_commands(library)):
+        value = item.get("smartComponentTypeId")
+        if value is not None:
+            counts[str(value)] += 1
+    if not counts:
+        return None
+    return counts.most_common(1)[0][0]
 
 
 def smart_component_type_ids(library: Any) -> set[str]:
