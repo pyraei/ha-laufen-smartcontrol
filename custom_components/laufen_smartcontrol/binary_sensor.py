@@ -16,7 +16,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import DOMAIN
 from .coordinator import LaufenRuntime
 from .entity import LaufenEntity
-from .telemetry import TelemetryValue, coerce_bool, is_boolean_key
+from .telemetry import TelemetryValue, coerce_bool, is_boolean_key, is_diagnostic_key
 
 _BOOL_PREFIXES = ("error", "alarm", "fault", "warning")
 
@@ -129,7 +129,4 @@ def _device_class(key: str) -> BinarySensorDeviceClass | None:
 
 
 def _entity_category(key: str) -> EntityCategory | None:
-    low = key.lower()
-    if any(word in low for word in ("error", "alarm", "fault", "status", "diagnostic")):
-        return EntityCategory.DIAGNOSTIC
-    return None
+    return EntityCategory.DIAGNOSTIC if is_diagnostic_key(key) else None

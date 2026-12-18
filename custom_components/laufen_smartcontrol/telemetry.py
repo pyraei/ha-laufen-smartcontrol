@@ -79,10 +79,24 @@ def unwrap_api_result(payload: Any) -> Any:
 
     if not isinstance(payload, dict):
         return payload
-    if "content" in payload and (
-        "errors" in payload or "pagination" in payload or "succeeded" in payload
-    ):
-        return payload["content"]
+    if "content" in payload:
+        envelope_keys = {
+            "content",
+            "errors",
+            "pagination",
+            "succeeded",
+            "messages",
+            "status",
+            "timestamp",
+            "traceId",
+            "result",
+        }
+        # Some endpoints return a bare {"content": ...} without an errors or
+        # pagination field (notably product detail and product-type library).
+        if set(payload) <= envelope_keys or any(
+            key in payload for key in ("errors", "pagination", "succeeded")
+        ):
+            return payload["content"]
     return payload
 
 
@@ -155,7 +169,16 @@ _KEY_KEYS = (
     "code",
     "id",
 )
-_UNIT_KEYS = ("unit", "unitOfMeasure", "unit_of_measure", "uom", "units", "unitName")
+_UNIT_KEYS = (
+    "unit",
+    "unitOfMeasure",
+    "unit_of_measure",
+    "deviceUnits",
+    "device_units",
+    "uom",
+    "units",
+    "unitName",
+)
 _TIME_KEYS = ("timestamp", "ts", "tsiso", "date", "lastUpdate", "lastUpdated", "updatedAt")
 _NAME_KEYS = ("displayName", "display_name", "description", "title", "label")
 
@@ -367,6 +390,10 @@ def humanize_key(key: str) -> str:
     text = str(key).strip()
     if not text:
         return "KPI"
+    low_text = text.lower()
+    if low_text.startswith("hs_"):
+        text = "heating schedule " + text[3:]
+    text = text.replace("inuse", "in use").replace("componentype", "component type")
     text = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", text)
     text = re.sub(r"[_\-./]+", " ", text)
     text = re.sub(r"\s+", " ", text).strip()
@@ -420,6 +447,8 @@ _BOOLEAN_KEY_SUFFIXES = (
     "_locked",
     "_unlocked",
     "_detected",
+    "_scheduled",
+    "scheduled",
 )
 
 _BOOLEAN_KEY_PREFIXES = (
@@ -449,6 +478,14 @@ _BOOLEAN_KEY_EXCLUDE_SUFFIXES = (
     "_temperature",
     "_pressure",
     "_position",
+    "_register",
+    "_timeout",
+)
+
+_BOOLEAN_KEY_EXCLUDE_MARKERS = (
+    "sinceinstallation",
+    "activationtime",
+    "activationcount",
 )
 
 _BOOLEAN_KEY_NEGATIVE_MARKERS = (
@@ -473,9 +510,101 @@ def is_boolean_key(key: str) -> bool:
         return False
     if any(low.endswith(suffix) for suffix in _BOOLEAN_KEY_EXCLUDE_SUFFIXES):
         return False
+    if any(marker in low for marker in _BOOLEAN_KEY_EXCLUDE_MARKERS):
+        return False
     if any(low.endswith(suffix) for suffix in _BOOLEAN_KEY_SUFFIXES):
         return True
+    if low.endswith(
+        (
+            "alarm",
+            "error",
+            "fault",
+            "warning",
+            "on",
+            "off",
+            "enabled",
+            "disabled",
+            "enable",
+            "active",
+            "present",
+            "connected",
+            "available",
+            "open",
+            "closed",
+            "locked",
+            "unlocked",
+            "detected",
+            "seated",
+            "standing",
+        )
+    ):
+        return True
     return any(low.startswith(prefix) for prefix in _BOOLEAN_KEY_PREFIXES)
+
+
+_DIAGNOSTIC_MARKERS = (
+    "component",
+    "poweron",
+    "sinceinstallation",
+    "activationtime",
+    "page",
+    "notification",
+    "localization",
+    "timestamp",
+    "address",
+    "register",
+    "bootloader",
+    "productreference",
+    "remotecontrol",
+    "scheduled",
+    "hs_",
+    "lights_",
+    "timeout",
+    "firmware",
+    "version",
+    "serial",
+    "signal",
+    "rssi",
+    "error",
+    "alarm",
+    "fault",
+    "status",
+    "uptime",
+    "ip_address",
+    "wifi",
+    "wlan",
+    "bluetooth",
+    "warranty",
+    "manufacturing",
+    "installationdatetime",
+    "size",
+    "uuid",
+    "raw",
+    "frame",
+    "bus",
+    "node",
+    "debug",
+    "parameter",
+)
+
+_DIAGNOSTIC_EXCLUDE = (
+    "watertemperature",
+    "water_temperature",
+    "heatedseattemperature",
+    "heated_seat_temperature",
+    "dryertemperature",
+    "dryer_temperature",
+    "inuse_air_temperature",
+)
+
+
+def is_diagnostic_key(key: str) -> bool:
+    """Whether a telemetry key is technical/diagnostic rather than a main state."""
+
+    low = key.lower()
+    if any(marker in low for marker in _DIAGNOSTIC_EXCLUDE):
+        return False
+    return any(marker in low for marker in _DIAGNOSTIC_MARKERS)
 
 
 def coerce_bool(value: Any) -> bool | None:

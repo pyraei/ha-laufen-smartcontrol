@@ -29,7 +29,7 @@ from .const import DOMAIN, NON_SENSOR_KEYS
 from .coordinator import LaufenRuntime
 from .entity import LaufenEntity
 from .library import friendly_name_for_key
-from .telemetry import TelemetryValue, is_boolean_key
+from .telemetry import TelemetryValue, is_boolean_key, is_diagnostic_key
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -174,9 +174,15 @@ def _normalize_unit(unit: str | None) -> str | None:
         "kw": UnitOfPower.KILO_WATT,
         "kwh": UnitOfEnergy.KILO_WATT_HOUR,
         "dbm": SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+        "days": getattr(UnitOfTime, "DAYS", "d"),
+        "day": getattr(UnitOfTime, "DAYS", "d"),
     }
     if low in mapping:
         return mapping[low]
+    if low in {"number", "none", "boolean", "bool"}:
+        return None
+    if low in {"year", "years"}:
+        return getattr(UnitOfTime, "YEARS", "years")
     if low in {"bar", "mpa", "v", "a", "hz", "ppm", "lux", "db"}:
         return cleaned
     if "/" in low and len(cleaned) <= 12:
@@ -226,25 +232,4 @@ def _state_class(key: str, value: TelemetryValue) -> SensorStateClass | None:
 
 
 def _entity_category(key: str) -> EntityCategory | None:
-    low = key.lower()
-    if any(
-        word in low
-        for word in (
-            "firmware",
-            "version",
-            "serial",
-            "signal",
-            "rssi",
-            "error",
-            "alarm",
-            "fault",
-            "status",
-            "uptime",
-            "ip_address",
-            "wifi",
-            "wlan",
-            "bluetooth",
-        )
-    ):
-        return EntityCategory.DIAGNOSTIC
-    return None
+    return EntityCategory.DIAGNOSTIC if is_diagnostic_key(key) else None

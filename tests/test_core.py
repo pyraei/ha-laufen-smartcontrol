@@ -32,6 +32,7 @@ from laufen_smartcontrol.telemetry import (  # noqa: E402
     extract_items,
     humanize_key,
     is_boolean_key,
+    is_diagnostic_key,
     normalize_telemetry,
     parse_callback_url,
     slugify,
@@ -82,6 +83,10 @@ class CallbackTests(unittest.TestCase):
 class ApiWrapperTests(unittest.TestCase):
     def test_unwrap_content(self) -> None:
         payload = {"content": {"id": 1, "name": "SIT"}, "errors": []}
+        self.assertEqual(unwrap_api_result(payload), {"id": 1, "name": "SIT"})
+
+    def test_unwrap_bare_content_envelope(self) -> None:
+        payload = {"content": {"id": 1, "name": "SIT"}}
         self.assertEqual(unwrap_api_result(payload), {"id": 1, "name": "SIT"})
 
     def test_leave_plain_dict_alone(self) -> None:
@@ -175,9 +180,24 @@ class LabelTests(unittest.TestCase):
         self.assertFalse(is_boolean_key("error_code"))
         self.assertFalse(is_boolean_key("no_error"))
         self.assertFalse(is_boolean_key("mode"))
+        self.assertTrue(is_boolean_key("WaterInputAlarm"))
+        self.assertTrue(is_boolean_key("SilentModeEnable"))
+        self.assertFalse(is_boolean_key("Error0ActivationSinceInstallation"))
         self.assertTrue(coerce_bool("true"))
         self.assertFalse(coerce_bool("off"))
         self.assertIsNone(coerce_bool("38"))
+
+    def test_device_units_are_extracted(self) -> None:
+        result = normalize_telemetry(
+            [{"key": "PowerOnSinceInstallationNumber", "value": 0, "deviceUnits": "Number"}]
+        )
+        self.assertEqual(result["poweronsinceinstallationnumber"].unit, "Number")
+
+    def test_diagnostic_classification(self) -> None:
+        self.assertTrue(is_diagnostic_key("ComponentOperatingSinceInstallationDays"))
+        self.assertTrue(is_diagnostic_key("PumpAlarm"))
+        self.assertFalse(is_diagnostic_key("WaterTemperature"))
+        self.assertFalse(is_diagnostic_key("HeatedSeatTemperature"))
 
     def test_structured_and_non_string_units_are_safe(self) -> None:
         structured = normalize_telemetry(
